@@ -127,6 +127,10 @@ static int	client_copy_param(void *my_conf, char *token, char *value)
 	    return ((conf->local_port)? 0 : (conf->local_port = atoi(value)));
 	  return ((conf->local_port)? 0 : (conf->use_stdin = 1));
 	}
+      if (!strcmp(token, "server_port"))
+	{
+      return (conf->dns_server_port = atoi(value));
+	}
       if (!strcmp(token, "enable_compression"))
 	return ((conf->disable_compression) ? 0 : (conf->disable_compression = !atoi(value)));
       if (!strcmp(token, "debug_level"))
@@ -139,7 +143,15 @@ static int	client_copy_param(void *my_conf, char *token, char *value)
 	  exit (-1);
 	}
       if (!strcmp(token, "server"))
-	return ((int) (conf->dns_server ? 0 : !!(conf->dns_server = buffer)));
+    {
+      char *p = strchr (buffer, ':');
+      if (p)
+        {
+          *p = '\0';
+          conf->dns_server_port = atoi (p + 1);
+        }
+      return ((int) (conf->dns_server ? 0 : !!(conf->dns_server = buffer)));
+    }
       if (!strcmp(token, "domain"))
 	return ((int) (conf->domain ? 0 :  !!(conf->domain = buffer)));
       if (!strcmp(token, "key"))
@@ -311,7 +323,17 @@ int			get_option(int argc, char **argv, t_conf *conf)
       }
     }
   if (optind < argc)
+    {
       conf->dns_server = argv[optind];
+      char *p = strchr (conf->dns_server, ':');
+      if (p)
+        {
+          *p = '\0';
+          conf->dns_server_port = atoi (p+1);
+        }
+    }
+  if (!conf->dns_server_port)
+    conf->dns_server_port = DEFAULT_DNS_PORT;
   if ((*config_file) || (!conf->domain))
     /* we don't care if it read_config fails, config file may not
        exist */

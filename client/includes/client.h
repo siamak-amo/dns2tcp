@@ -37,6 +37,7 @@
 #define SOCKET_TIMEOUT  1 /* 1s */
 #define REPLY_TIMEOUT	1 /* 1s */
 
+#define DEFAULT_DNS_PORT 53
 
 #include "packet.h"
 
@@ -44,6 +45,7 @@ typedef struct		s_conf {
   struct s_simple_list	*client;
   struct sockaddr_in	sa;
   char			*dns_server;
+  int			dns_server_port;
   char			*cmdline;
   char			*output_file;
 #ifdef _WIN32
