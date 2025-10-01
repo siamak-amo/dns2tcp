@@ -1,0 +1,13 @@
+*.o
+Makefile
+config.h*
+debug.h.*
+*.cache
+dns2tcpc
+dns2tcpd
+stamp-*
+
+*/.deps
+*.log
+*.status
+*.rej
